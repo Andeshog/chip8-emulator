@@ -46,8 +46,8 @@ struct Chip8 {
   std::array<uint8_t, display_size> display{};  // 64x32 monochrome display
   // registers
   std::array<uint8_t, num_registers> general_purpose_registers{};
-  uint16_t index_register{};            // only 12 bits used
-  uint16_t state_counter{start_state};  // starts at 0x200
+  uint16_t index_register{};              // only 12 bits used
+  uint16_t program_counter{start_state};  // starts at 0x200
   // timers
   uint8_t delay_timer{};
   uint8_t sound_timer{};
