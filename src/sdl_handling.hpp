@@ -8,6 +8,8 @@
 #include <expected>
 #include <string>
 
+#include "types.hpp"
+
 namespace sdl {
 
 static constexpr auto scale = 10;  // scale factor for enlarging the display
@@ -20,6 +22,7 @@ struct Host {
 
 std::expected<Host, std::string> init_host();
 void shutdown_host(Host& host);
+void render(types::Chip8& state, Host& host);
 
 }  // namespace sdl
 
