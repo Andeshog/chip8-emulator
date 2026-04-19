@@ -6,4 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+find_package(SDL3 REQUIRED)
+
+add_executable(${PROJECT_NAME} src/main.cpp
+    src/instructions.cpp 
+    src/sdl_handling.cpp 
+    src/utils.cpp
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE src)
+target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)
