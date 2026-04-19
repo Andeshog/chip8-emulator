@@ -1,0 +1,18 @@
+#ifndef CHIP8_EMULATOR_INSTRUCTIONS_HPP
+#define CHIP8_EMULATOR_INSTRUCTIONS_HPP
+
+#include "types.hpp"
+
+// 00E0 - CLS: Clear the display.
+void clear_screen(types::Chip8& state);
+// 6xnn - LD Vx, byte: Set Vx = kk.
+void load_byte_to_register(types::Chip8& state, types::xkk instruction);
+// Annn - LD I, addr: Set I = nnn.
+void load_address_to_index_register(types::Chip8& state,
+                                    types::nnn instruction);
+// Dxyn - DRW Vx, Vy, nibble: Display n-byte sprite starting at memory location
+// I at (Vx, Vy), set VF = collision.
+void draw_sprite(types::Chip8& state, types::xy instruction,
+                 types::n instruction_n);
+
+#endif  // CHIP8_EMULATOR_INSTRUCTIONS_HPP

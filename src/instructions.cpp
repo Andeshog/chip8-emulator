@@ -1,0 +1,52 @@
+#include "instructions.hpp"
+
+#include <algorithm>
+#include <cassert>
+
+#include "types.hpp"
+
+void clear_screen(types::Chip8& state) { std::ranges::fill(state.display, 0); }
+
+void load_byte_to_register(types::Chip8& state, types::xkk instruction) {
+  state.general_purpose_registers[instruction.x] = instruction.kk;
+}
+
+void load_address_to_index_register(types::Chip8& state,
+                                    types::nnn instruction) {
+  state.index_register = instruction.nnn;
+}
+
+void draw_sprite(types::Chip8& state, types::xy instruction_xy,
+                 types::n instruction_n) {
+  const auto x =
+      state.general_purpose_registers[instruction_xy.x] % display_width;
+  const auto y =
+      state.general_purpose_registers[instruction_xy.y] % display_height;
+  assert(instruction_n.n <= 15 && "n must be a 4-bit value (0 to 15)");
+  assert(state.index_register + instruction_n.n <= ram_size &&
+         "sprite data must fit within memory");
+  state.general_purpose_registers[0xF] = 0;  // reset collision flag
+  for (int row = 0; row < instruction_n.n; ++row) {
+    auto sprite_byte = state.memory[state.index_register + row];
+    auto py = y + row;
+    if (py >= display_height) {
+      break;  // clip bottom
+    }
+    for (int col = 0; col < 8; ++col) {
+      if ((sprite_byte & (0x80 >> col)) != 0) {
+        auto px = x + col;
+        if (px >= display_width) {
+          break;  // clip right
+        }
+        assert(py * display_width + px < display_size &&
+               "pixel index must be within display bounds");
+        auto& pixel = state.display[py * display_width + px];
+        if (pixel == 1) {
+          state.general_purpose_registers[0xF] = 1;  // set collision flag
+        }
+        pixel ^= 1;  // XOR the pixel
+      }
+    }
+  }
+  state.draw_flag = true;
+}
