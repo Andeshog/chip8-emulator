@@ -9,8 +9,20 @@ void instructions::clear_screen(types::Chip8& state) {
   std::ranges::fill(state.display, 0);
 }
 
+void instructions::return_from_subroutine(types::Chip8& state) {
+  --state.stack_pointer;
+  state.program_counter = state.stack[state.stack_pointer];
+}
+
 void instructions::jump_to_address(types::Chip8& state,
                                    types::nnn instruction) {
+  state.program_counter = instruction.nnn;
+}
+
+void instructions::call_subroutine(types::Chip8& state,
+                                   types::nnn instruction) {
+  state.stack[state.stack_pointer] = state.program_counter;
+  ++state.stack_pointer;
   state.program_counter = instruction.nnn;
 }
 
@@ -46,6 +58,14 @@ void instructions::add_byte_to_register(types::Chip8& state,
   const auto& kk = instruction.kk;
   const auto sum = state.general_purpose_registers[x] + kk;
   state.general_purpose_registers[x] = sum;
+}
+
+void instructions::skip_if_registers_not_equal(types::Chip8& state,
+                                               types::xy instruction) {
+  if (state.general_purpose_registers[instruction.x] !=
+      state.general_purpose_registers[instruction.y]) {
+    state.program_counter += instruction_size;
+  }
 }
 
 void instructions::load_address_to_index_register(types::Chip8& state,

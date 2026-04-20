@@ -27,37 +27,37 @@ void cpu_cycle(types::Chip8& state) {
   // Switch on the first nibble to determine which instruction family to execute
   switch (first_nibble) {
     case 0x0000:
-      // 00E0 - CLS: Clear the display.
       if (opcode == 0x00E0) {
         instructions::clear_screen(state);
+      } else if (opcode == 0x00EE) {
+        instructions::return_from_subroutine(state);
       }
       break;
     case 0x1000:
-      // 1nnn - JP addr: Jump to location nnn.
       instructions::jump_to_address(state, types::nnn{.nnn = nnn});
       break;
+    case 0x2000:
+      instructions::call_subroutine(state, types::nnn{.nnn = nnn});
     case 0x3000:
-      // 3xnn - SE Vx, byte: Skip next instruction if Vx = kk.
       instructions::skip_if_equal(state, types::xkk{.x = x, .kk = kk});
       break;
     case 0x4000:
-      // 4xnn - SNE Vx, byte: Skip next instruction if Vx != kk.
       instructions::skip_if_not_equal(state, types::xkk{.x = x, .kk = kk});
       break;
     case 0x5000:
-      // 5xy0 - SE Vx, Vy: Skip next instruction if Vx = Vy.
       instructions::skip_if_registers_equal(state, types::xy{.x = x, .y = y});
       break;
     case 0x6000:
-      // 6xnn - LD Vx, byte: Set Vx = kk.
       instructions::load_byte_to_register(state, types::xkk{.x = x, .kk = kk});
       break;
     case 0x7000:
-      // 7xnn - ADD Vx, byte: Set Vx = Vx + kk.
       instructions::add_byte_to_register(state, types::xkk{.x = x, .kk = kk});
       break;
+    case 0x9000:
+      instructions::skip_if_registers_not_equal(state,
+                                                types::xy{.x = x, .y = y});
+      break;
     case 0xA000:
-      // Annn - LD I, addr: Set I = nnn.
       instructions::load_address_to_index_register(state,
                                                    types::nnn{.nnn = nnn});
       break;
