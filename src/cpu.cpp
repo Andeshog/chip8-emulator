@@ -5,6 +5,7 @@
 #include <cstdint>
 
 #include "instructions.hpp"
+#include "types.hpp"
 
 void cpu_cycle(types::Chip8& state) {
   // fetch, read two bytes from memory at the program counter
@@ -52,6 +53,37 @@ void cpu_cycle(types::Chip8& state) {
       break;
     case 0x7000:
       instructions::add_byte_to_register(state, types::xkk{.x = x, .kk = kk});
+      break;
+    case 0x8000:
+      switch (n) {
+        case 0x0:
+          instructions::copy_registers(state, types::xy{.x = x, .y = y});
+          break;
+        case 0x1:
+          instructions::bitwise_or(state, types::xy{.x = x, .y = y});
+          break;
+        case 0x2:
+          instructions::bitwise_and(state, types::xy{.x = x, .y = y});
+          break;
+        case 0x3:
+          instructions::bitwise_xor(state, types::xy{.x = x, .y = y});
+          break;
+        case 0x4:
+          instructions::add(state, types::xy{.x = x, .y = y});
+          break;
+        case 0x5:
+          instructions::subtract(state, types::xy{.x = x, .y = y});
+          break;
+        case 0x6:
+          instructions::shift_right(state, x);
+          break;
+        case 0x7:
+          instructions::subtract_reverse(state, types::xy{.x = x, .y = y});
+          break;
+        case 0xE:
+          instructions::shift_left(state, x);
+          break;
+      }
       break;
     case 0x9000:
       instructions::skip_if_registers_not_equal(state,

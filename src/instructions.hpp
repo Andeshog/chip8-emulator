@@ -22,6 +22,24 @@ void skip_if_registers_equal(types::Chip8& state, types::xy instruction);
 void load_byte_to_register(types::Chip8& state, types::xkk instruction);
 // 7xnn - ADD Vx, byte: Set Vx = Vx + kk.
 void add_byte_to_register(types::Chip8& state, types::xkk instruction);
+// 8xy0 - LD Vx, Vy: Set Vx = Vy.
+void copy_registers(types::Chip8& state, types::xy instruction);
+// 8xy1 - OR Vx, Vy: Set Vx = Vy OR Vy.
+void bitwise_or(types::Chip8& state, types::xy instruction);
+// 8xy2 - AND Vx, Vy: Set Vx = Vx AND Vy.
+void bitwise_and(types::Chip8& state, types::xy instruction);
+// 8xy3 - XOR Vx, Vy: Set Vx = Vx XOR Vy.
+void bitwise_xor(types::Chip8& state, types::xy instruction);
+// 8xy4 - ADD Vx, Vy: Set Vx = Vx + Vy, set VF = carry.
+void add(types::Chip8& state, types::xy instruction);
+// 8xy5 - SUB Vx, Vy: Set Vx = Vx - Vy, set VD = NOT borrow.
+void subtract(types::Chip8& state, types::xy instruction);
+// 8xy6 - SHR Vx {, Vy}: Set Vx = Vx SHR 1.
+void shift_right(types::Chip8& state, uint8_t x);
+// 8xy7 - SUBN Vx, Vy: Set Vx = Vy, set VF = NOT borrow.
+void subtract_reverse(types::Chip8& state, types::xy instruction);
+// 8xyE - SHL Vx {, V}: Set Vx = Vx SHL 1.
+void shift_left(types::Chip8& state, uint8_t x);
 // 9xy0 - SNE Vx, Vy: Skip next instruction if Vx != Vy.
 void skip_if_registers_not_equal(types::Chip8& state, types::xy instruction);
 // Annn - LD I, addr: Set I = nnn.

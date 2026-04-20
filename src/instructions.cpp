@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
 
 #include "types.hpp"
 
@@ -58,6 +59,71 @@ void instructions::add_byte_to_register(types::Chip8& state,
   const auto& kk = instruction.kk;
   const auto sum = state.general_purpose_registers[x] + kk;
   state.general_purpose_registers[x] = sum;
+}
+
+void instructions::copy_registers(types::Chip8& state, types::xy instruction) {
+  state.general_purpose_registers[instruction.x] =
+      state.general_purpose_registers[instruction.y];
+}
+
+void instructions::bitwise_or(types::Chip8& state, types::xy instruction) {
+  state.general_purpose_registers[instruction.x] =
+      state.general_purpose_registers[instruction.x] |
+      state.general_purpose_registers[instruction.y];
+}
+
+void instructions::bitwise_and(types::Chip8& state, types::xy instruction) {
+  state.general_purpose_registers[instruction.x] =
+      state.general_purpose_registers[instruction.x] &
+      state.general_purpose_registers[instruction.y];
+}
+
+void instructions::bitwise_xor(types::Chip8& state, types::xy instruction) {
+  state.general_purpose_registers[instruction.x] =
+      state.general_purpose_registers[instruction.x] ^
+      state.general_purpose_registers[instruction.y];
+}
+
+void instructions::add(types::Chip8& state, types::xy instruction) {
+  const uint16_t sum = state.general_purpose_registers[instruction.x] +
+                       state.general_purpose_registers[instruction.y];
+  const uint8_t carry = (sum > 0xFF) ? 1 : 0;
+  state.general_purpose_registers[instruction.x] = sum & 0xFF;
+  state.general_purpose_registers[0xF] = carry;
+}
+
+void instructions::subtract(types::Chip8& state, types::xy instruction) {
+  const uint8_t not_borrow = (state.general_purpose_registers[instruction.x] >=
+                              state.general_purpose_registers[instruction.y])
+                                 ? 1
+                                 : 0;
+  state.general_purpose_registers[instruction.x] -=
+      state.general_purpose_registers[instruction.y];
+  state.general_purpose_registers[0xF] = not_borrow;
+}
+
+void instructions::shift_right(types::Chip8& state, uint8_t x) {
+  const uint8_t bit = state.general_purpose_registers[x] & 0x1;
+  state.general_purpose_registers[x] >>= 1;
+  state.general_purpose_registers[0xF] = bit;
+}
+
+void instructions::subtract_reverse(types::Chip8& state,
+                                    types::xy instruction) {
+  const uint8_t not_borrow = (state.general_purpose_registers[instruction.y] >=
+                              state.general_purpose_registers[instruction.x])
+                                 ? 1
+                                 : 0;
+  state.general_purpose_registers[instruction.x] =
+      state.general_purpose_registers[instruction.y] -
+      state.general_purpose_registers[instruction.x];
+  state.general_purpose_registers[0xF] = not_borrow;
+}
+
+void instructions::shift_left(types::Chip8& state, uint8_t x) {
+  const uint8_t bit = (state.general_purpose_registers[x] & 0x80) >> 7;
+  state.general_purpose_registers[x] <<= 1;
+  state.general_purpose_registers[0xF] = bit;
 }
 
 void instructions::skip_if_registers_not_equal(types::Chip8& state,
