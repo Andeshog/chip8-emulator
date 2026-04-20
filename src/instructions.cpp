@@ -174,6 +174,18 @@ void instructions::draw_sprite(types::Chip8& state, types::xy instruction_xy,
   state.draw_flag = true;
 }
 
+void instructions::skip_if_key_pressed(types::Chip8& state, uint8_t x) {
+  if (state.keypad[state.general_purpose_registers[x] & 0xF]) {
+    state.program_counter += 2;
+  }
+}
+
+void instructions::skip_if_key_not_pressed(types::Chip8& state, uint8_t x) {
+  if (!state.keypad[state.general_purpose_registers[x] & 0xF]) {
+    state.program_counter += 2;
+  }
+}
+
 void instructions::add_to_index_register(types::Chip8& state, uint8_t x) {
   state.index_register += state.general_purpose_registers[x];
 }

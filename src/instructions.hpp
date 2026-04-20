@@ -51,6 +51,11 @@ void load_address_to_index_register(types::Chip8& state,
 // I at (Vx, Vy), set VF = collision.
 void draw_sprite(types::Chip8& state, types::xy instruction,
                  types::n instruction_n);
+// Ex9E - SKP Vx: Skip next instruction if key with the value of Vx is pressed.
+void skip_if_key_pressed(types::Chip8& state, uint8_t x);
+// ExA1 - SKNP Vx: Skip next instruction if key with the value of Vx is not
+// pressed.
+void skip_if_key_not_pressed(types::Chip8& state, uint8_t x);
 // Fx1E - ADD I, Vx: Set I = I + Vx.
 void add_to_index_register(types::Chip8& state, uint8_t x);
 // Fx33 - LD B, Vx: Store BCD representation of Vx in memory locations I, I+1

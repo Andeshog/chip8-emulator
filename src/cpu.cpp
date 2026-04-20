@@ -98,6 +98,16 @@ void cpu_cycle(types::Chip8& state) {
       instructions::draw_sprite(state, types::xy{.x = x, .y = y},
                                 types::n{.n = n});
       break;
+    case 0xE000:
+      switch (kk) {
+        case 0x9E:
+          instructions::skip_if_key_pressed(state, x);
+          break;
+        case 0xA1:
+          instructions::skip_if_key_not_pressed(state, x);
+          break;
+      }
+      break;
     case 0xF000:
       switch (kk) {
         case 0x1E:

@@ -38,6 +38,18 @@ int main() {
       if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE) {
         quit = true;
       }
+      if (e.type == SDL_EVENT_KEY_DOWN) {
+        int k = sdl::map_key(e.key.key);
+        if (k >= 0) {
+          state.keypad[k] = true;
+        }
+      }
+      if (e.type == SDL_EVENT_KEY_UP) {
+        int k = sdl::map_key(e.key.key);
+        if (k >= 0) {
+          state.keypad[k] = false;
+        }
+      }
     }
     for (int i = 0; i < cycles_per_frame; ++i) {
       cpu_cycle(state);

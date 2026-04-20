@@ -23,6 +23,7 @@ struct Host {
 std::expected<Host, std::string> init_host();
 void shutdown_host(Host& host);
 void render(types::Chip8& state, Host& host);
+int map_key(SDL_Keycode k);
 
 }  // namespace sdl
 
