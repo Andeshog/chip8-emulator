@@ -49,7 +49,7 @@ void sdl::shutdown_host(Host& host) {
 void sdl::render(types::Chip8& state, Host& host) {
   std::array<uint32_t, display_size> pixels{};
   for (size_t i = 0; i < display_size; ++i) {
-    pixels[i] = state.display[i] ? 0xFFFFFFFF : 0x000000FF;  // white or black
+    pixels[i] = state.display[i] ? color_on : color_off;
   }
 
   SDL_UpdateTexture(host.texture, nullptr, pixels.data(),

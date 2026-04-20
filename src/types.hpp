@@ -39,6 +39,8 @@ static constexpr auto font_sprites = std::array{
     0xF0, 0x80, 0xF0, 0x80, 0xF0,  // E
     0xF0, 0x80, 0xF0, 0x80, 0x80,  // F
 };
+constexpr uint32_t color_on = 0x9BBC0FFF;   // Game Boy green
+constexpr uint32_t color_off = 0x0F380FFF;  // Game Boy dark green
 
 namespace types {
 struct xkk {
