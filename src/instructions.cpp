@@ -19,6 +19,14 @@ void instructions::load_byte_to_register(types::Chip8& state,
   state.general_purpose_registers[instruction.x] = instruction.kk;
 }
 
+void instructions::add_byte_to_register(types::Chip8& state,
+                                        types::xkk instruction) {
+  const auto& x = instruction.x;
+  const auto& kk = instruction.kk;
+  const auto sum = state.general_purpose_registers[x] + kk;
+  state.general_purpose_registers[x] = sum;
+}
+
 void instructions::load_address_to_index_register(types::Chip8& state,
                                                   types::nnn instruction) {
   state.index_register = instruction.nnn;

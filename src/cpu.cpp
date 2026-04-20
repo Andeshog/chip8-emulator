@@ -39,6 +39,10 @@ void cpu_cycle(types::Chip8& state) {
       // 6xnn - LD Vx, byte: Set Vx = kk.
       instructions::load_byte_to_register(state, types::xkk{.x = x, .kk = kk});
       break;
+    case 0x7000:
+      // 7xnn - ADD Vx, byte: Set Vx = Vx + kk.
+      instructions::add_byte_to_register(state, types::xkk{.x = x, .kk = kk});
+      break;
     case 0xA000:
       // Annn - LD I, addr: Set I = nnn.
       instructions::load_address_to_index_register(state,

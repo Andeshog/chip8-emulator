@@ -10,6 +10,8 @@ void clear_screen(types::Chip8& state);
 void jump_to_address(types::Chip8& state, types::nnn instruction);
 // 6xnn - LD Vx, byte: Set Vx = kk.
 void load_byte_to_register(types::Chip8& state, types::xkk instruction);
+// 7xnn - ADD Vx, byte: Set Vx = Vx + kk.
+void add_byte_to_register(types::Chip8& state, types::xkk instruction);
 // Annn - LD I, addr: Set I = nnn.
 void load_address_to_index_register(types::Chip8& state,
                                     types::nnn instruction);
