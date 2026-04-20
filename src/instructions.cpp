@@ -14,6 +14,27 @@ void instructions::jump_to_address(types::Chip8& state,
   state.program_counter = instruction.nnn;
 }
 
+void instructions::skip_if_equal(types::Chip8& state, types::xkk instruction) {
+  if (state.general_purpose_registers[instruction.x] == instruction.kk) {
+    state.program_counter += instruction_size;  // skip next instruction
+  }
+}
+
+void instructions::skip_if_not_equal(types::Chip8& state,
+                                     types::xkk instruction) {
+  if (state.general_purpose_registers[instruction.x] != instruction.kk) {
+    state.program_counter += instruction_size;  // skip next instruction
+  }
+}
+
+void instructions::skip_if_registers_equal(types::Chip8& state,
+                                           types::xy instruction) {
+  if (state.general_purpose_registers[instruction.x] ==
+      state.general_purpose_registers[instruction.y]) {
+    state.program_counter += instruction_size;  // skip next instruction
+  }
+}
+
 void instructions::load_byte_to_register(types::Chip8& state,
                                          types::xkk instruction) {
   state.general_purpose_registers[instruction.x] = instruction.kk;

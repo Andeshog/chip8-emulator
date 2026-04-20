@@ -8,6 +8,12 @@ namespace instructions {
 void clear_screen(types::Chip8& state);
 // 1nnn - JP addr: Jump to location nnn.
 void jump_to_address(types::Chip8& state, types::nnn instruction);
+// 3xnn - SE Vx, byte: Skip next instruction if Vx = kk.
+void skip_if_equal(types::Chip8& state, types::xkk instruction);
+// 4xnn - SNE Vx, byte: Skip next instruction if Vx != kk.
+void skip_if_not_equal(types::Chip8& state, types::xkk instruction);
+// 5xy0 - SE Vx, Vy: Skip next instruction if Vx = Vy.
+void skip_if_registers_equal(types::Chip8& state, types::xy instruction);
 // 6xnn - LD Vx, byte: Set Vx = kk.
 void load_byte_to_register(types::Chip8& state, types::xkk instruction);
 // 7xnn - ADD Vx, byte: Set Vx = Vx + kk.
