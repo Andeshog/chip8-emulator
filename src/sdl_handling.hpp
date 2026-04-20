@@ -12,7 +12,7 @@
 
 namespace sdl {
 
-static constexpr auto scale = 10;  // scale factor for enlarging the display
+static constexpr auto scale = 25;  // scale factor for enlarging the display
 
 struct Host {
   SDL_Window* window = nullptr;
