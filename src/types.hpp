@@ -4,21 +4,41 @@
 #include <array>
 #include <cstdint>
 
-static constexpr auto start_ram = 0x000;                   // 0
-static constexpr auto start_state = 0x200;                 // 512
-static constexpr auto start_eti600_state = 0x600;          // 1536
-static constexpr auto end_ram = 0xFFF;                     // 4095
-static constexpr auto ram_size = end_ram - start_ram + 1;  // 4096
-static constexpr auto num_registers = 16;                  // V0 to VF
-static constexpr auto stack_size = 16;                     // 16 16-bit values
-static constexpr auto instruction_size = 2;                // bytes
-static constexpr auto cpu_instruction_frequency = 600;     // 600 Hz
-static constexpr auto delay_timer_frequency = 60;          // 60 Hz
-static constexpr auto display_frequency = 60;              // 60 Hz
-static constexpr auto display_width = 64;                  // pixels
-static constexpr auto display_height = 32;                 // pixels
+static constexpr auto start_ram = 0x000;                         // 0
+static constexpr auto start_state = 0x200;                       // 512
+static constexpr auto start_eti600_state = 0x600;                // 1536
+static constexpr auto end_ram = 0xFFF;                           // 4095
+static constexpr auto ram_size = end_ram - start_ram + 1;        // 4096
+static constexpr auto max_rom_size = end_ram - start_state + 1;  // 3584
+static constexpr auto num_registers = 16;                        // V0 to VF
+static constexpr auto stack_size = 16;                  // 16 16-bit values
+static constexpr auto instruction_size = 2;             // bytes
+static constexpr auto cpu_instruction_frequency = 600;  // 600 Hz
+static constexpr auto delay_timer_frequency = 60;       // 60 Hz
+static constexpr auto display_frequency = 60;           // 60 Hz
+static constexpr auto display_width = 64;               // pixels
+static constexpr auto display_height = 32;              // pixels
 static constexpr auto display_size = display_width * display_height;  // pixels
 static constexpr auto num_keys = 16;                                  // 0 to F
+static constexpr auto fontset_start = 0x050;                          // 80
+static constexpr auto font_sprites = std::array{
+    0xF0, 0x90, 0x90, 0x90, 0xF0,  // 0
+    0x20, 0x60, 0x20, 0x20, 0x70,  // 1
+    0xF0, 0x10, 0xF0, 0x80, 0xF0,  // 2
+    0xF0, 0x10, 0xF0, 0x10, 0xF0,  // 3
+    0x90, 0x90, 0xF0, 0x10, 0x10,  // 4
+    0xF0, 0x80, 0xF0, 0x10, 0xF0,  // 5
+    0xF0, 0x80, 0xF0, 0x90, 0xF0,  // 6
+    0xF0, 0x10, 0x20, 0x40, 0x40,  // 7
+    0xF0, 0x90, 0xF0, 0x90, 0xF0,  // 8
+    0xF0, 0x90, 0xF0, 0x10, 0xF0,  // 9
+    0xF0, 0x90, 0xF0, 0x90, 0x90,  // A
+    0xE0, 0x90, 0xE0, 0x90, 0xE0,  // B
+    0xF0, 0x80, 0x80, 0x80, 0xF0,  // C
+    0xE0, 0x90, 0x90, 0x90, 0xE0,  // D
+    0xF0, 0x80, 0xF0, 0x80, 0xF0,  // E
+    0xF0, 0x80, 0xF0, 0x80, 0x80,  // F
+};
 
 namespace types {
 struct xkk {

@@ -5,19 +5,27 @@
 
 #include "types.hpp"
 
-void clear_screen(types::Chip8& state) { std::ranges::fill(state.display, 0); }
+void instructions::clear_screen(types::Chip8& state) {
+  std::ranges::fill(state.display, 0);
+}
 
-void load_byte_to_register(types::Chip8& state, types::xkk instruction) {
+void instructions::jump_to_address(types::Chip8& state,
+                                   types::nnn instruction) {
+  state.program_counter = instruction.nnn;
+}
+
+void instructions::load_byte_to_register(types::Chip8& state,
+                                         types::xkk instruction) {
   state.general_purpose_registers[instruction.x] = instruction.kk;
 }
 
-void load_address_to_index_register(types::Chip8& state,
-                                    types::nnn instruction) {
+void instructions::load_address_to_index_register(types::Chip8& state,
+                                                  types::nnn instruction) {
   state.index_register = instruction.nnn;
 }
 
-void draw_sprite(types::Chip8& state, types::xy instruction_xy,
-                 types::n instruction_n) {
+void instructions::draw_sprite(types::Chip8& state, types::xy instruction_xy,
+                               types::n instruction_n) {
   const auto x =
       state.general_purpose_registers[instruction_xy.x] % display_width;
   const auto y =

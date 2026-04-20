@@ -1,5 +1,6 @@
-#include <print>
+#include <spdlog/spdlog.h>
 
+#include "cpu.hpp"
 #include "instructions.hpp"
 #include "sdl_handling.hpp"
 #include "types.hpp"
@@ -8,32 +9,53 @@
 int main() {
   auto host_result = sdl::init_host();
   if (!host_result) {
-    std::println(stderr, "SDL init failed: {}", host_result.error());
+    SPDLOG_ERROR("SDL init failed: {}", host_result.error());
     return 1;
   }
   auto host = host_result.value();
   auto state = types::Chip8{};
-  for (size_t i = 0; i < display_size; ++i) {
-    const auto x = i % display_width;
-    const auto y = i / display_width;
-    state.display[i] = (x + y) % 2;
+  load_fontset_into_memory(state);
+  auto rom = load_rom_from_file(ROM_PATH);
+  if (!rom) {
+    SPDLOG_ERROR("Failed to load ROM: {}", rom.error());
+    sdl::shutdown_host(host);
+    return 1;
   }
+  load_rom_into_memory(state, *rom);
+
+  using namespace std::chrono_literals;
+  constexpr auto cycles_per_frame =
+      cpu_instruction_frequency / display_frequency;
+  constexpr auto frame_duration = 1s / display_frequency;
   bool quit = false;
   while (!quit) {
+    const auto frame_start = std::chrono::steady_clock::now();
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
-      if (e.type == SDL_EVENT_QUIT) quit = true;
-      if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE) quit = true;
+      if (e.type == SDL_EVENT_QUIT) {
+        quit = true;
+      }
+      if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE) {
+        quit = true;
+      }
+    }
+    for (int i = 0; i < cycles_per_frame; ++i) {
+      cpu_cycle(state);
+    }
+    if (state.delay_timer > 0) {
+      --state.delay_timer;
+    }
+    if (state.sound_timer > 0) {
+      --state.sound_timer;
+    }
+    if (state.draw_flag) {
+      sdl::render(state, host);
+      state.draw_flag = false;
     }
 
-    sdl::render(state, host);
+    std::this_thread::sleep_until(frame_start + frame_duration);
   }
 
   sdl::shutdown_host(host);
   return 0;
-  // update keypad state
-  // run N CPU cycles (fetch, decode, execute)
-  // check delay timer and sound timer, update if necessary
-  // blit display buffer -> window
-  // sleep until frame_start + (1 / display_frequency)
 }
