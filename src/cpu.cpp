@@ -98,6 +98,22 @@ void cpu_cycle(types::Chip8& state) {
       instructions::draw_sprite(state, types::xy{.x = x, .y = y},
                                 types::n{.n = n});
       break;
+    case 0xF000:
+      switch (kk) {
+        case 0x1E:
+          instructions::add_to_index_register(state, x);
+          break;
+        case 0x33:
+          instructions::store_bcd(state, x);
+          break;
+        case 0x55:
+          instructions::store_registers(state, x);
+          break;
+        case 0x65:
+          instructions::load_registers(state, x);
+          break;
+      }
+      break;
     default:
       SPDLOG_INFO("Unknown opcode: {:04X} at PC=0x{:04X}", opcode,
                   state.program_counter - instruction_size);

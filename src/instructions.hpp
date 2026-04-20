@@ -1,6 +1,8 @@
 #ifndef CHIP8_EMULATOR_INSTRUCTIONS_HPP
 #define CHIP8_EMULATOR_INSTRUCTIONS_HPP
 
+#include <cstdint>
+
 #include "types.hpp"
 
 namespace instructions {
@@ -49,6 +51,17 @@ void load_address_to_index_register(types::Chip8& state,
 // I at (Vx, Vy), set VF = collision.
 void draw_sprite(types::Chip8& state, types::xy instruction,
                  types::n instruction_n);
+// Fx1E - ADD I, Vx: Set I = I + Vx.
+void add_to_index_register(types::Chip8& state, uint8_t x);
+// Fx33 - LD B, Vx: Store BCD representation of Vx in memory locations I, I+1
+// and I+2
+void store_bcd(types::Chip8& state, uint8_t x);
+// Fx55 - LD [I], Vx: Store registers V0 through vx in memory starting
+// at location I.
+void store_registers(types::Chip8& state, uint8_t x);
+// Fx65 - LD Vx, [I]: Read registers V0 through Vx from memory starting at
+// location I.
+void load_registers(types::Chip8& state, uint8_t x);
 }  // namespace instructions
 
 #endif  // CHIP8_EMULATOR_INSTRUCTIONS_HPP

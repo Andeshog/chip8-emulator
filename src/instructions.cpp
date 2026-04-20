@@ -173,3 +173,26 @@ void instructions::draw_sprite(types::Chip8& state, types::xy instruction_xy,
   }
   state.draw_flag = true;
 }
+
+void instructions::add_to_index_register(types::Chip8& state, uint8_t x) {
+  state.index_register += state.general_purpose_registers[x];
+}
+
+void instructions::store_bcd(types::Chip8& state, uint8_t x) {
+  const uint8_t value = state.general_purpose_registers[x];
+  state.memory[state.index_register + 0] = value / 100;
+  state.memory[state.index_register + 1] = (value / 10) % 10;
+  state.memory[state.index_register + 2] = value % 10;
+}
+
+void instructions::store_registers(types::Chip8& state, uint8_t x) {
+  for (uint8_t i = 0; i <= x; ++i) {
+    state.memory[state.index_register + i] = state.general_purpose_registers[i];
+  }
+}
+
+void instructions::load_registers(types::Chip8& state, uint8_t x) {
+  for (uint8_t i = 0; i <= x; ++i) {
+    state.general_purpose_registers[i] = state.memory[state.index_register + i];
+  }
+}
