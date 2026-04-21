@@ -132,8 +132,14 @@ void cpu_cycle(types::Chip8& state) {
         case 0x15:
           instructions::set_delay_timer_value_to_register(state, x);
           break;
+        case 0x18:
+          instructions::set_sound_timer_value_to_register(state, x);
+          break;
         case 0x1E:
           instructions::add_to_index_register(state, x);
+          break;
+        case 0x29:
+          instructions::set_sprite_location(state, x);
           break;
         case 0x33:
           instructions::store_bcd(state, x);

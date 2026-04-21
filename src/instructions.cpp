@@ -234,8 +234,18 @@ void instructions::set_delay_timer_value_to_register(types::Chip8& state,
   state.delay_timer = state.general_purpose_registers[x];
 }
 
+void instructions::set_sound_timer_value_to_register(types::Chip8& state,
+                                                     uint8_t x) {
+  state.sound_timer = state.general_purpose_registers[x];
+}
+
 void instructions::add_to_index_register(types::Chip8& state, uint8_t x) {
   state.index_register += state.general_purpose_registers[x];
+}
+
+void instructions::set_sprite_location(types::Chip8& state, uint8_t x) {
+  state.index_register =
+      fontset_start + (state.general_purpose_registers[x] & 0xF) * 5;
 }
 
 void instructions::store_bcd(types::Chip8& state, uint8_t x) {

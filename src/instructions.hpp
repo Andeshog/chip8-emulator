@@ -66,8 +66,12 @@ void set_register_to_delay_timer_value(types::Chip8& state, uint8_t x);
 void wait_for_key(types::Chip8& state, uint8_t x);
 // Fx15 - LD DT, Vx: Set delau timer = Vx.
 void set_delay_timer_value_to_register(types::Chip8& state, uint8_t x);
+// Fx18 - LD ST, Vx: Set sound timer = Vx.
+void set_sound_timer_value_to_register(types::Chip8& state, uint8_t x);
 // Fx1E - ADD I, Vx: Set I = I + Vx.
 void add_to_index_register(types::Chip8& state, uint8_t x);
+// Fx29 - LD F, Vx: Set I = location of sprite for digit Vx
+void set_sprite_location(types::Chip8& state, uint8_t x);
 // Fx33 - LD B, Vx: Store BCD representation of Vx in memory locations I, I+1
 // and I+2
 void store_bcd(types::Chip8& state, uint8_t x);
