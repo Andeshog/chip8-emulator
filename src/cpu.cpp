@@ -100,6 +100,9 @@ void cpu_cycle(types::Chip8& state) {
     case 0xB000:
       instructions::jump_with_offset(state, types::nnn{.nnn = nnn});
       break;
+    case 0xC000:
+      instructions::random(state, types::xkk{.x = x, .kk = kk});
+      break;
     case 0xD000:
       instructions::draw_sprite(state, types::xy{.x = x, .y = y},
                                 types::n{.n = n});

@@ -3,8 +3,14 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
+#include <random>
 
 #include "types.hpp"
+
+namespace {
+std::mt19937 rng{std::random_device{}()};
+std::uniform_int_distribution<int> byte_dist{0, 255};
+}  // namespace
 
 void instructions::clear_screen(types::Chip8& state) {
   std::ranges::fill(state.display, 0);
@@ -143,6 +149,11 @@ void instructions::jump_with_offset(types::Chip8& state,
                                     types::nnn instruction) {
   const uint8_t x = (instruction.nnn & 0xF00) >> 8;
   state.program_counter = instruction.nnn + state.general_purpose_registers[x];
+}
+
+void instructions::random(types::Chip8& state, types::xkk instruction) {
+  const uint8_t random_byte = static_cast<uint8_t>(byte_dist(rng));
+  state.general_purpose_registers[instruction.x] = random_byte & instruction.kk;
 }
 
 void instructions::draw_sprite(types::Chip8& state, types::xy instruction_xy,

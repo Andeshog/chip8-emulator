@@ -49,8 +49,10 @@ void load_address_to_index_register(types::Chip8& state,
                                     types::nnn instruction);
 // Bnnn - JP V0, addr: Jump to location nnn + V0.
 void jump_with_offset(types::Chip8& state, types::nnn instruction);
-// Dxyn - DRW Vx, Vy, nibble: Display n-byte sprite starting at memory location
-// I at (Vx, Vy), set VF = collision.
+// Cxkk - RND Vx, byte: Set Vx = random byte and kk
+void random(types::Chip8& state, types::xkk instruction);
+// Dxyn - DRW Vx, Vy, nibble: Display n-byte sprite starting at memory
+// location I at (Vx, Vy), set VF = collision.
 void draw_sprite(types::Chip8& state, types::xy instruction,
                  types::n instruction_n);
 // Ex9E - SKP Vx: Skip next instruction if key with the value of Vx is pressed.
