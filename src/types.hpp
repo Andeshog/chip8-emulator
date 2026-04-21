@@ -80,8 +80,7 @@ struct Chip8 {
   std::array<bool, num_keys> keypad{};  // state of each key (pressed or not)
   // flags
   bool draw_flag{};
-  bool waiting_for_key{};
-  uint8_t key_wait_register{};
+  int8_t waiting_for_key{-1};
 };
 
 enum class LoadError : uint8_t {

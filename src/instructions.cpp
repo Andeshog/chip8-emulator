@@ -198,13 +198,24 @@ void instructions::set_register_to_delay_timer_value(types::Chip8& state,
 }
 
 void instructions::wait_for_key(types::Chip8& state, uint8_t x) {
-  for (uint8_t k = 0; k < num_keys; ++k) {
-    if (state.keypad[k]) {
-      state.general_purpose_registers[x] = k;
-      return;
+  if (state.waiting_for_key == -1) {
+    for (uint8_t k = 0; k < num_keys; ++k) {
+      if (state.keypad[k]) {
+        state.waiting_for_key = static_cast<int8_t>(k);
+        break;
+      }
     }
+    state.program_counter -= 2;  // re-execute next cycle
+    return;
   }
-  state.program_counter -= 2;  // re-execute next cycle
+
+  if (!state.keypad[state.waiting_for_key]) {
+    state.general_purpose_registers[x] =
+        static_cast<uint8_t>(state.waiting_for_key);
+    state.waiting_for_key = -1;
+  } else {
+    state.program_counter -= 2;  // still held
+  }
 }
 
 void instructions::set_delay_timer_value_to_register(types::Chip8& state,
