@@ -17,5 +17,5 @@ add_executable(${PROJECT_NAME} src/main.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE src)
-target_compile_definitions(${PROJECT_NAME} PRIVATE ROM_PATH="${CMAKE_SOURCE_DIR}/roms/br8kout.ch8")
+target_compile_definitions(${PROJECT_NAME} PRIVATE DEFAULT_ROM_PATH="${CMAKE_SOURCE_DIR}/roms/br8kout.ch8")
 target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 spdlog::spdlog)

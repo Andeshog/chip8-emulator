@@ -1,14 +1,14 @@
 #include <spdlog/spdlog.h>
 
 #include <chrono>
+#include <filesystem>
 
 #include "cpu.hpp"
-#include "instructions.hpp"
 #include "sdl_handling.hpp"
 #include "types.hpp"
 #include "utils.hpp"
 
-int main() {
+int main(int argc, char** argv) {
   auto host_result = sdl::init_host();
   if (!host_result) {
     SPDLOG_ERROR("SDL init failed: {}", host_result.error());
@@ -17,7 +17,16 @@ int main() {
   auto host = host_result.value();
   auto state = types::Chip8{};
   load_fontset_into_memory(state);
-  auto rom = load_rom_from_file(ROM_PATH);
+
+  auto rom_path = [&]() -> std::filesystem::path {
+    if (argc == 2) {
+      return std::filesystem::path{argv[1]};
+    } else {
+      return std::filesystem::path{DEFAULT_ROM_PATH};
+    }
+  }();
+  auto rom = load_rom_from_file(rom_path);
+
   if (!rom) {
     SPDLOG_ERROR("Failed to load ROM: {}", rom.error());
     sdl::shutdown_host(host);
