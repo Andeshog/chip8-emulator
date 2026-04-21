@@ -17,6 +17,7 @@ void instructions::clear_screen(types::Chip8& state) {
 }
 
 void instructions::return_from_subroutine(types::Chip8& state) {
+  assert(state.stack_pointer > 0 && "stack underflow");
   --state.stack_pointer;
   state.program_counter = state.stack[state.stack_pointer];
 }
@@ -28,6 +29,7 @@ void instructions::jump_to_address(types::Chip8& state,
 
 void instructions::call_subroutine(types::Chip8& state,
                                    types::nnn instruction) {
+  assert(state.stack_pointer < state.stack.size() && "stack overflow");
   state.stack[state.stack_pointer] = state.program_counter;
   ++state.stack_pointer;
   state.program_counter = instruction.nnn;
@@ -193,13 +195,13 @@ void instructions::draw_sprite(types::Chip8& state, types::xy instruction_xy,
 
 void instructions::skip_if_key_pressed(types::Chip8& state, uint8_t x) {
   if (state.keypad[state.general_purpose_registers[x] & 0xF]) {
-    state.program_counter += 2;
+    state.program_counter += instruction_size;
   }
 }
 
 void instructions::skip_if_key_not_pressed(types::Chip8& state, uint8_t x) {
   if (!state.keypad[state.general_purpose_registers[x] & 0xF]) {
-    state.program_counter += 2;
+    state.program_counter += instruction_size;
   }
 }
 
@@ -216,7 +218,7 @@ void instructions::wait_for_key(types::Chip8& state, uint8_t x) {
         break;
       }
     }
-    state.program_counter -= 2;  // re-execute next cycle
+    state.program_counter -= instruction_size;  // re-execute next cycle
     return;
   }
 
@@ -225,7 +227,7 @@ void instructions::wait_for_key(types::Chip8& state, uint8_t x) {
         static_cast<uint8_t>(state.waiting_for_key);
     state.waiting_for_key = -1;
   } else {
-    state.program_counter -= 2;  // still held
+    state.program_counter -= instruction_size;  // still held
   }
 }
 
@@ -249,6 +251,7 @@ void instructions::set_sprite_location(types::Chip8& state, uint8_t x) {
 }
 
 void instructions::store_bcd(types::Chip8& state, uint8_t x) {
+  assert(state.index_register + 2 < ram_size && "BCD write out of bounds");
   const uint8_t value = state.general_purpose_registers[x];
   state.memory[state.index_register + 0] = value / 100;
   state.memory[state.index_register + 1] = (value / 10) % 10;
@@ -256,12 +259,15 @@ void instructions::store_bcd(types::Chip8& state, uint8_t x) {
 }
 
 void instructions::store_registers(types::Chip8& state, uint8_t x) {
+  assert(state.index_register + x < ram_size &&
+         "store_registers out of bounds");
   for (uint8_t i = 0; i <= x; ++i) {
     state.memory[state.index_register + i] = state.general_purpose_registers[i];
   }
 }
 
 void instructions::load_registers(types::Chip8& state, uint8_t x) {
+  assert(state.index_register + x < ram_size && "load_registers out of bounds");
   for (uint8_t i = 0; i <= x; ++i) {
     state.general_purpose_registers[i] = state.memory[state.index_register + i];
   }
