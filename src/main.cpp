@@ -1,5 +1,7 @@
 #include <spdlog/spdlog.h>
 
+#include <chrono>
+
 #include "cpu.hpp"
 #include "instructions.hpp"
 #include "sdl_handling.hpp"
@@ -26,7 +28,12 @@ int main() {
   using namespace std::chrono_literals;
   constexpr auto cycles_per_frame =
       cpu_instruction_frequency / display_frequency;
-  constexpr auto frame_duration = 1s / display_frequency;
+  constexpr auto frame_duration =
+      1'000'000us / display_frequency;  // microseconds
+  SPDLOG_INFO(
+      "Cycles per frame={}, frame_duration={}ms", cycles_per_frame,
+      std::chrono::duration_cast<std::chrono::milliseconds>(frame_duration)
+          .count());
   bool quit = false;
   while (!quit) {
     const auto frame_start = std::chrono::steady_clock::now();

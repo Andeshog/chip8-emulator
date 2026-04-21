@@ -139,6 +139,12 @@ void instructions::load_address_to_index_register(types::Chip8& state,
   state.index_register = instruction.nnn;
 }
 
+void instructions::jump_with_offset(types::Chip8& state,
+                                    types::nnn instruction) {
+  const uint8_t x = (instruction.nnn & 0xF00) >> 8;
+  state.program_counter = instruction.nnn + state.general_purpose_registers[x];
+}
+
 void instructions::draw_sprite(types::Chip8& state, types::xy instruction_xy,
                                types::n instruction_n) {
   const auto x =
@@ -184,6 +190,26 @@ void instructions::skip_if_key_not_pressed(types::Chip8& state, uint8_t x) {
   if (!state.keypad[state.general_purpose_registers[x] & 0xF]) {
     state.program_counter += 2;
   }
+}
+
+void instructions::set_register_to_delay_timer_value(types::Chip8& state,
+                                                     uint8_t x) {
+  state.general_purpose_registers[x] = state.delay_timer;
+}
+
+void instructions::wait_for_key(types::Chip8& state, uint8_t x) {
+  for (uint8_t k = 0; k < num_keys; ++k) {
+    if (state.keypad[k]) {
+      state.general_purpose_registers[x] = k;
+      return;
+    }
+  }
+  state.program_counter -= 2;  // re-execute next cycle
+}
+
+void instructions::set_delay_timer_value_to_register(types::Chip8& state,
+                                                     uint8_t x) {
+  state.delay_timer = state.general_purpose_registers[x];
 }
 
 void instructions::add_to_index_register(types::Chip8& state, uint8_t x) {

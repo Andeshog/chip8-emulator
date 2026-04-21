@@ -32,6 +32,9 @@ void cpu_cycle(types::Chip8& state) {
         instructions::clear_screen(state);
       } else if (opcode == 0x00EE) {
         instructions::return_from_subroutine(state);
+      } else {
+        SPDLOG_INFO("Unknown opcode: {:04X} at PC=0x{:04X}", opcode,
+                    state.program_counter - instruction_size);
       }
       break;
     case 0x1000:
@@ -39,6 +42,7 @@ void cpu_cycle(types::Chip8& state) {
       break;
     case 0x2000:
       instructions::call_subroutine(state, types::nnn{.nnn = nnn});
+      break;
     case 0x3000:
       instructions::skip_if_equal(state, types::xkk{.x = x, .kk = kk});
       break;
@@ -93,8 +97,10 @@ void cpu_cycle(types::Chip8& state) {
       instructions::load_address_to_index_register(state,
                                                    types::nnn{.nnn = nnn});
       break;
+    case 0xB000:
+      instructions::jump_with_offset(state, types::nnn{.nnn = nnn});
+      break;
     case 0xD000:
-      // Dxyn - DRW Vx, Vy, nibble: Display n-byte sprite
       instructions::draw_sprite(state, types::xy{.x = x, .y = y},
                                 types::n{.n = n});
       break;
@@ -106,10 +112,23 @@ void cpu_cycle(types::Chip8& state) {
         case 0xA1:
           instructions::skip_if_key_not_pressed(state, x);
           break;
+        default:
+          SPDLOG_INFO("Unknown opcode: {:04X} at PC=0x{:04X}", opcode,
+                      state.program_counter - instruction_size);
+          break;
       }
       break;
     case 0xF000:
       switch (kk) {
+        case 0x07:
+          instructions::set_register_to_delay_timer_value(state, x);
+          break;
+        case 0x0A:
+          instructions::wait_for_key(state, x);
+          break;
+        case 0x15:
+          instructions::set_delay_timer_value_to_register(state, x);
+          break;
         case 0x1E:
           instructions::add_to_index_register(state, x);
           break;
@@ -121,6 +140,10 @@ void cpu_cycle(types::Chip8& state) {
           break;
         case 0x65:
           instructions::load_registers(state, x);
+          break;
+        default:
+          SPDLOG_INFO("Unknown opcode: {:04X} at PC=0x{:04X}", opcode,
+                      state.program_counter - instruction_size);
           break;
       }
       break;

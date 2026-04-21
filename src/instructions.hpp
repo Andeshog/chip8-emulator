@@ -47,6 +47,8 @@ void skip_if_registers_not_equal(types::Chip8& state, types::xy instruction);
 // Annn - LD I, addr: Set I = nnn.
 void load_address_to_index_register(types::Chip8& state,
                                     types::nnn instruction);
+// Bnnn - JP V0, addr: Jump to location nnn + V0.
+void jump_with_offset(types::Chip8& state, types::nnn instruction);
 // Dxyn - DRW Vx, Vy, nibble: Display n-byte sprite starting at memory location
 // I at (Vx, Vy), set VF = collision.
 void draw_sprite(types::Chip8& state, types::xy instruction,
@@ -56,6 +58,12 @@ void skip_if_key_pressed(types::Chip8& state, uint8_t x);
 // ExA1 - SKNP Vx: Skip next instruction if key with the value of Vx is not
 // pressed.
 void skip_if_key_not_pressed(types::Chip8& state, uint8_t x);
+// Fx07 - LD Vx, DT: Set Vx = delay timer value.
+void set_register_to_delay_timer_value(types::Chip8& state, uint8_t x);
+// Fx0A - LD Vx, K: Wait for a key press, store the value of the key in Vx.
+void wait_for_key(types::Chip8& state, uint8_t x);
+// Fx15 - LD DT, Vx: Set delau timer = Vx.
+void set_delay_timer_value_to_register(types::Chip8& state, uint8_t x);
 // Fx1E - ADD I, Vx: Set I = I + Vx.
 void add_to_index_register(types::Chip8& state, uint8_t x);
 // Fx33 - LD B, Vx: Store BCD representation of Vx in memory locations I, I+1
