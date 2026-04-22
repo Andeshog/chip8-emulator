@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <filesystem>
+#include <thread>
 
 #include "cpu.hpp"
 #include "sdl_handling.hpp"
